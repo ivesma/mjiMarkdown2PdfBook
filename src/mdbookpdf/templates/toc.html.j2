@@ -1,0 +1,8 @@
+<nav class="book-toc" id="mdbookpdf-toc">
+  <h1 class="toc-title">{{ toc_title }}</h1>
+  <ul class="toc-list">
+  {% for entry in entries %}
+    <li class="toc-entry toc-level-{{ entry.level }}"><a href="#{{ entry.anchor }}" data-page="{{ entry.page_label }}"><span class="toc-text"{% if entry.rtl %} dir="rtl"{% endif %}>{{ entry.title }}</span><span class="toc-page">{{ entry.page_label }}</span></a></li>
+  {% endfor %}
+  </ul>
+</nav>

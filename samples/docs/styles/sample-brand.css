@@ -1,0 +1,11 @@
+/*
+ * Example of a custom theme stored with the documentation.
+ * Use it with:  mdbookpdf build samples/docs --style sample-brand.css
+ * It is looked up in <docs>/styles/, after the current folder and the docs folder.
+ * mdbookpdf: highlight-style=solarized-light
+ */
+@page { @bottom-left { content: "Sample Brand Ltd"; color: #b45309; } }
+h1, h2, h3 { color: #b45309; }
+h1 { border-bottom: 3px solid #f59e0b; }
+th { background: #fef3c7; }
+a { color: #b45309; }

@@ -1,0 +1,54 @@
+/*
+ * mdbookpdf "corporate" theme: navy and teal, serif headings, branded cover.
+ * Change the colours and fonts below to match your brand.
+ * mdbookpdf: highlight-style=default
+ */
+
+@page {
+  margin: 26mm 20mm 22mm 20mm;
+  border-top: 3px solid #0f766e;
+  padding-top: 3mm;
+  @top-left { content: string(chapter); color: #1f3a5f; font-weight: bold; font-size: 8pt; }
+  @top-right { content: string(book-title); color: #64748b; font-size: 8pt; vertical-align: bottom; padding-bottom: 4mm; }
+  @bottom-left { content: "Internal — Confidential"; color: #94a3b8; font-size: 7.5pt; }
+  @bottom-right { content: "Page " counter(page); color: #1f3a5f; font-size: 8pt; }
+}
+@page cover {
+  border-top: none;
+  padding-top: 0;
+  background: #1f3a5f;
+  @top-right { content: none; }
+}
+@page toc {
+  @top-right { content: none; }
+  @bottom-right { content: counter(page, lower-roman); }
+}
+
+html { font-size: 10.5pt; }
+body { color: #1e293b; }
+a { color: #0f766e; text-decoration: none; }
+
+h1, h2, h3, h4 { font-family: "Noto Serif", "Georgia", "Cambria", "Times New Roman", serif; color: #1f3a5f; }
+h1 { font-size: 24pt; margin: 0 0 0.7em; padding-bottom: 0.25em; border-bottom: 3px solid #0f766e; }
+h2 { font-size: 16pt; margin: 1.5em 0 0.5em; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.15em; }
+h3 { font-size: 13pt; margin: 1.2em 0 0.4em; }
+h4 { font-size: 11pt; color: #0f766e; }
+
+code { background: #eef2f7; color: #1f3a5f; border-radius: 2px; padding: 0.05em 0.3em; }
+pre { background: #f4f7fb; border-left: 4px solid #1f3a5f; padding: 0.7em 1em; margin: 0.9em 0; }
+
+blockquote { margin: 1em 0; padding: 0.3em 1em; background: #f1f5f9; border-left: 4px solid #0f766e; }
+
+table { font-size: 0.95em; }
+th { background: #1f3a5f; color: #ffffff; font-weight: 600; }
+th, td { border: 1px solid #cbd5e1; padding: 0.4em 0.6em; }
+tbody tr:nth-child(even) td { background: #f1f5f9; }
+
+.book-toc .toc-title { font-family: "Noto Serif", Georgia, serif; color: #1f3a5f; font-size: 24pt; }
+.book-toc .toc-level-1 { color: #1f3a5f; }
+
+.cover { color: #ffffff; padding: 80mm 25mm 0 25mm; }
+.cover-title { color: #ffffff; font-family: "Noto Serif", Georgia, serif; font-size: 34pt; }
+.cover-subtitle { color: #5eead4; }
+.cover-author { color: #e2e8f0; }
+.cover-meta { color: #cbd5e1; border-top: 2px solid #0f766e; padding-top: 4mm; width: 60%; }

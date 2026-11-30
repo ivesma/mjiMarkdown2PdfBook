@@ -1,0 +1,42 @@
+/*
+ * mdbookpdf "dark" theme: dark pages for reading on screen.
+ * mdbookpdf: highlight-style=monokai
+ */
+
+@page {
+  background: #1b1d21;
+  @top-left { color: #9ca3af; }
+  @bottom-left { color: #9ca3af; }
+  @bottom-right { color: #e5e7eb; }
+}
+@page cover { background: #111316; }
+
+html { background: #1b1d21; }
+body { color: #e5e7eb; }
+a { color: #8ab4f8; text-decoration: none; }
+
+h1 { font-size: 22pt; color: #f9fafb; border-bottom: 2px solid #374151; padding-bottom: 0.2em; margin: 0 0 0.6em; }
+h2 { font-size: 16pt; color: #93c5fd; margin: 1.4em 0 0.5em; }
+h3 { font-size: 13pt; color: #a5b4fc; margin: 1.2em 0 0.4em; }
+h4, h5, h6 { color: #d1d5db; }
+
+code { background: #2b2e35; color: #f8f8f2; border-radius: 3px; padding: 0.05em 0.3em; }
+pre { background: #272822; border: 1px solid #3f4451; border-radius: 4px; padding: 0.7em 0.9em; margin: 0.8em 0; color: #f8f8f2; }
+
+blockquote { margin: 1em 0; padding: 0.2em 1em; border-left: 4px solid #4b5563; color: #cbd5e1; }
+blockquote.alert { background: #23262c; }
+
+th { background: #2b2e35; color: #f3f4f6; }
+th, td { border: 1px solid #3f4451; padding: 0.35em 0.6em; }
+tbody tr:nth-child(even) td { background: #22252a; }
+hr { border: none; border-top: 1px solid #374151; }
+
+.task-box { border-color: #9ca3af; }
+.missing-image { background: #3b1d1d; color: #fca5a5; border-color: #fca5a5; }
+figure.diagram img { background: #ffffff; padding: 4px; border-radius: 4px; }
+
+.book-toc .toc-title { color: #f9fafb; font-size: 22pt; }
+.cover { color: #f9fafb; }
+.cover-title { color: #93c5fd; }
+.cover-subtitle { color: #d1d5db; }
+.cover-meta { color: #9ca3af; }

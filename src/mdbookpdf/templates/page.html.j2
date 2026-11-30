@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<meta name="author" content="{{ author or '' }}">
+<meta name="generator" content="mdbookpdf {{ version }}">
+<style>{{ meta_css | safe }}</style>
+{% for href in stylesheets %}<link rel="stylesheet" href="{{ href }}">
+{% endfor %}<style>{{ highlight_css | safe }}</style>
+<style>{{ section_css | safe }}</style>
+</head>
+<body class="{{ body_class }}">
+{{ body | safe }}
+</body>
+</html>

@@ -1,0 +1,12 @@
+<section class="cover" id="mdbookpdf-cover">
+  {% if cover_image %}<div class="cover-image"><img src="{{ cover_image }}" alt=""></div>{% endif %}
+  <div class="cover-text">
+    <h1 class="cover-title">{{ title }}</h1>
+    {% if subtitle %}<p class="cover-subtitle">{{ subtitle }}</p>{% endif %}
+    {% if author %}<p class="cover-author">{{ author }}</p>{% endif %}
+    <p class="cover-meta">
+      {% if version %}<span class="cover-version">Version {{ version }}</span>{% endif %}
+      {% if date %}<span class="cover-date">{{ date }}</span>{% endif %}
+    </p>
+  </div>
+</section>

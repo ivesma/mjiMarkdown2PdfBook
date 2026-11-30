@@ -1,0 +1,196 @@
+# mdbookpdf CI/CD
+#
+# Stages
+#   1. Test     - ruff lint; pytest on Linux (3.10-3.13) and Windows, including the
+#                 real-WeasyPrint integration tests (Pango from apt / MSYS2).
+#   2. Package  - wheel + sdist, single-file executables for Linux and Windows,
+#                 and the Docker image. The image runs the whole suite (with
+#                 Mermaid and PlantUML) and builds the sample book as an artifact.
+#
+# Optional pipeline variables
+#   dockerRegistryServiceConnection  - push the image when set (e.g. an ACR connection)
+#   dockerRepository                 - image repository name (default: mdbookpdf)
+
+trigger:
+  branches:
+    include: [ main, release/*, v* ]
+  tags:
+    include: [ v* ]
+
+pr:
+  branches:
+    include: [ main ]
+
+variables:
+  PIP_CACHE_DIR: $(Pipeline.Workspace)/.pip
+  PYTHONIOENCODING: utf-8
+  dockerRepository: mdbookpdf
+
+stages:
+  # ---------------------------------------------------------------- Test
+  - stage: Test
+    jobs:
+      - job: Lint
+        pool: { vmImage: ubuntu-latest }
+        steps:
+          - task: UsePythonVersion@0
+            inputs: { versionSpec: '3.12' }
+          - script: |
+              python -m pip install --upgrade pip
+              pip install ruff
+              ruff check src tests scripts
+            displayName: Ruff
+
+      - job: Linux
+        pool: { vmImage: ubuntu-latest }
+        strategy:
+          matrix:
+            py310: { python.version: '3.10' }
+            py311: { python.version: '3.11' }
+            py312: { python.version: '3.12' }
+            py313: { python.version: '3.13' }
+        steps:
+          - task: UsePythonVersion@0
+            inputs: { versionSpec: '$(python.version)' }
+          - task: Cache@2
+            inputs:
+              key: 'pip | "$(Agent.OS)" | "$(python.version)" | pyproject.toml'
+              path: $(PIP_CACHE_DIR)
+            displayName: Cache pip
+          - script: |
+              sudo apt-get update
+              sudo apt-get install -y --no-install-recommends \
+                libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 \
+                fonts-noto-core fonts-noto-cjk fonts-dejavu-core
+            displayName: Install Pango and Noto fonts
+          - script: |
+              python -m pip install --upgrade pip
+              pip install -e ".[dev]"
+              mdbookpdf doctor
+            displayName: Install mdbookpdf
+          - script: >
+              pytest --junitxml=$(Build.ArtifactStagingDirectory)/junit.xml
+              --cov=mdbookpdf --cov-report=xml:$(Build.ArtifactStagingDirectory)/coverage.xml
+            displayName: pytest
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFiles: $(Build.ArtifactStagingDirectory)/junit.xml
+              testRunTitle: Linux Python $(python.version)
+          - task: PublishCodeCoverageResults@2
+            condition: and(succeeded(), eq(variables['python.version'], '3.12'))
+            inputs:
+              summaryFileLocation: $(Build.ArtifactStagingDirectory)/coverage.xml
+
+      - job: Windows
+        pool: { vmImage: windows-latest }
+        variables:
+          WEASYPRINT_DLL_DIRECTORIES: C:\msys64\ucrt64\bin
+        steps:
+          - task: UsePythonVersion@0
+            inputs: { versionSpec: '3.12' }
+          - script: C:\msys64\usr\bin\bash.exe -lc "pacman -S --noconfirm --needed mingw-w64-ucrt-x86_64-pango"
+            displayName: Install Pango (MSYS2, preinstalled on the agent)
+          - script: |
+              python -m pip install --upgrade pip
+              pip install -e ".[dev]"
+              mdbookpdf doctor
+            displayName: Install mdbookpdf
+          - script: pytest --junitxml=$(Build.ArtifactStagingDirectory)\junit.xml
+            displayName: pytest
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFiles: $(Build.ArtifactStagingDirectory)\junit.xml
+              testRunTitle: Windows Python 3.12
+
+  # ------------------------------------------------------------- Package
+  - stage: Package
+    dependsOn: Test
+    jobs:
+      - job: Wheel
+        pool: { vmImage: ubuntu-latest }
+        steps:
+          - task: UsePythonVersion@0
+            inputs: { versionSpec: '3.12' }
+          - script: |
+              python -m pip install --upgrade pip build
+              python -m build --outdir $(Build.ArtifactStagingDirectory)/dist
+            displayName: Build wheel and sdist
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: $(Build.ArtifactStagingDirectory)/dist
+              artifact: python-dist
+
+      - job: Executable
+        strategy:
+          matrix:
+            linux:
+              imageName: ubuntu-latest
+              gtkDir: ''
+            windows:
+              imageName: windows-latest
+              gtkDir: C:\msys64\ucrt64\bin
+        pool: { vmImage: $(imageName) }
+        steps:
+          - task: UsePythonVersion@0
+            inputs: { versionSpec: '3.12' }
+          - script: C:\msys64\usr\bin\bash.exe -lc "pacman -S --noconfirm --needed mingw-w64-ucrt-x86_64-pango"
+            condition: eq(variables['Agent.OS'], 'Windows_NT')
+            displayName: Install Pango (Windows)
+          - script: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-noto-core
+            condition: eq(variables['Agent.OS'], 'Linux')
+            displayName: Install Pango (Linux)
+          - script: |
+              python -m pip install --upgrade pip
+              pip install -e ".[dev]"
+            displayName: Install build tools
+          - script: python scripts/build_executable.py --gtk-dir "$(gtkDir)"
+            displayName: PyInstaller
+          - script: |
+              ./dist/mdbookpdf --version
+              ./dist/mdbookpdf build samples/docs --no-diagrams -o dist/smoke-test.pdf
+            displayName: Smoke test executable
+            condition: eq(variables['Agent.OS'], 'Linux')
+          - script: |
+              dist\mdbookpdf.exe --version
+              dist\mdbookpdf.exe build samples\docs --no-diagrams -o dist\smoke-test.pdf
+            displayName: Smoke test executable
+            condition: eq(variables['Agent.OS'], 'Windows_NT')
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: dist
+              artifact: executable-$(Agent.OS)
+
+      - job: Docker
+        pool: { vmImage: ubuntu-latest }
+        steps:
+          - script: docker build -t $(dockerRepository):$(Build.BuildId) .
+            displayName: Build image
+          - script: |
+              docker run --rm --entrypoint sh $(dockerRepository):$(Build.BuildId) -c \
+                "pip install --user pytest && cd /opt/mdbookpdf && python -m pytest -q -p no:cacheprovider"
+            displayName: Run test suite in image (with Mermaid + PlantUML)
+          - script: |
+              mkdir -p $(Build.ArtifactStagingDirectory)/book
+              chmod 777 $(Build.ArtifactStagingDirectory)/book
+              docker run --rm \
+                -v "$(Build.SourcesDirectory)/samples:/work/samples:ro" \
+                -v "$(Build.ArtifactStagingDirectory)/book:/work/out" \
+                $(dockerRepository):$(Build.BuildId) \
+                build samples/docs --output out/platform-engineering-guide.pdf --strict -v
+            displayName: Build sample book (strict)
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: $(Build.ArtifactStagingDirectory)/book
+              artifact: sample-book
+          - task: Docker@2
+            condition: and(succeeded(), ne(variables['dockerRegistryServiceConnection'], ''), ne(variables['Build.Reason'], 'PullRequest'))
+            displayName: Push image
+            inputs:
+              command: buildAndPush
+              containerRegistry: $(dockerRegistryServiceConnection)
+              repository: $(dockerRepository)
+              tags: |
+                $(Build.BuildId)
+                latest

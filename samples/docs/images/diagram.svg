@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="220" viewBox="0 0 640 220">
+  <rect x="0" y="0" width="640" height="220" rx="12" fill="#f1f5f9"/>
+  <g font-family="Noto Sans, DejaVu Sans, Arial, sans-serif" font-size="18" text-anchor="middle">
+    <rect x="30" y="80" width="150" height="60" rx="8" fill="#1f3a5f"/>
+    <text x="105" y="116" fill="#fff">Markdown</text>
+    <rect x="245" y="80" width="150" height="60" rx="8" fill="#0f766e"/>
+    <text x="320" y="116" fill="#fff">HTML + CSS</text>
+    <rect x="460" y="80" width="150" height="60" rx="8" fill="#b45309"/>
+    <text x="535" y="116" fill="#fff">PDF</text>
+    <path d="M180 110 H240 M395 110 H455" stroke="#334155" stroke-width="3" marker-end="url(#a)"/>
+    <text x="320" y="40" fill="#334155" font-size="20">SVG stays vector in the PDF</text>
+  </g>
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+    <path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker></defs>
+</svg>

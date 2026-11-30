@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mdbookpdf"
+version = "1.0.0"
+description = "Convert a folder of Markdown documents into a single, bookmarked, searchable PDF book."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Martin Ives" }]
+keywords = ["markdown", "pdf", "weasyprint", "documentation", "mermaid", "plantuml", "azure-devops"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Topic :: Documentation",
+    "Topic :: Text Processing :: Markup :: Markdown",
+]
+dependencies = [
+    "markdown-it-py>=3.0",
+    "mdit-py-plugins>=0.4",
+    "linkify-it-py>=2.0",
+    "Jinja2>=3.1",
+    "weasyprint>=62",
+    "pypdf>=5.0",
+    "Pillow>=10.0",
+    "PyYAML>=6.0",
+    "Pygments>=2.17",
+    "click>=8.1",
+]
+
+[project.optional-dependencies]
+playwright = ["playwright>=1.45"]
+svg = ["cairosvg>=2.7"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "pyinstaller>=6.6"]
+
+[project.scripts]
+mdbookpdf = "mdbookpdf.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mdbookpdf = ["templates/*.j2", "styles/*.css"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "integration: end-to-end tests that need the WeasyPrint native libraries (Pango)",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E501"]

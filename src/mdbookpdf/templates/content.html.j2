@@ -1,0 +1,5 @@
+{% for doc in documents %}
+<article class="document{% if not doc.settings.page_break %} no-page-break{% endif %}{% if doc.settings.css_class %} {{ doc.settings.css_class }}{% endif %}" id="{{ doc.doc_id }}" data-source="{{ doc.source }}"{% if doc.settings.lang %} lang="{{ doc.settings.lang }}"{% endif %}{% if doc.settings.direction %} dir="{{ doc.settings.direction }}"{% endif %}>
+{{ doc.html | safe }}
+</article>
+{% endfor %}

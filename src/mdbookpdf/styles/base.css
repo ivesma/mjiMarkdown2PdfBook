@@ -1,0 +1,136 @@
+/*
+ * mdbookpdf base layout. Always loaded first, before any theme.
+ *
+ * It sets up the page structure: running header and footer, cover and TOC
+ * pages, page breaks, and wrapping for code and images. Themes (default.css,
+ * corporate.css, dark.css or your own) control appearance and can override
+ * anything here. Page *size* comes from front matter / --page-size and is
+ * applied after the themes.
+ */
+
+/* ---------- Pages ---------- */
+@page {
+  margin: 22mm 18mm 20mm 18mm;
+  @top-left { content: string(chapter); font-size: 8pt; color: #6b7280; vertical-align: bottom; padding-bottom: 4mm; }
+  @bottom-left { content: string(book-title); font-size: 8pt; color: #6b7280; vertical-align: top; padding-top: 4mm; }
+  @bottom-right { content: counter(page); font-size: 8pt; color: #374151; vertical-align: top; padding-top: 4mm; }
+}
+@page cover {
+  margin: 0;
+  @top-left { content: none; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+@page toc {
+  @top-left { content: none; }
+  @bottom-right { content: counter(page, lower-roman); }
+}
+body.section-cover { page: cover; }
+body.section-toc { page: toc; }
+
+/* ---------- Text & Unicode ---------- */
+html {
+  font-family: "Noto Sans", "Segoe UI", "Helvetica Neue", Arial,
+    "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Devanagari",
+    "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei",
+    "Noto Sans CJK JP", "Yu Gothic", "Noto Sans CJK KR", "Malgun Gothic",
+    "Nirmala UI", "Segoe UI Symbol", "DejaVu Sans", sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.5;
+}
+body { margin: 0; }
+:lang(ja) { font-family: "Noto Sans CJK JP", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif; }
+:lang(ko) { font-family: "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+:lang(zh), :lang(zh-Hans) { font-family: "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+:lang(zh-Hant) { font-family: "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+:lang(ar) { font-family: "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", "Arial", sans-serif; }
+:lang(he) { font-family: "Noto Sans Hebrew", "Segoe UI", "Arial", sans-serif; }
+:lang(hi) { font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif; }
+[dir="rtl"] { direction: rtl; text-align: right; }
+[dir="ltr"] { direction: ltr; }
+p, li, td, th, dd { orphans: 2; widows: 2; overflow-wrap: break-word; }
+
+/* ---------- Document flow ---------- */
+article.document { break-before: page; }
+body > article.document:first-child, article.document.no-page-break { break-before: auto; }
+article.document h1 { string-set: chapter content(text); }
+h1, h2, h3, h4, h5, h6 { break-after: avoid; break-inside: avoid; line-height: 1.25; }
+.page-break, .pagebreak { break-after: page; }
+
+/* ---------- Code ---------- */
+code, pre, kbd, samp {
+  font-family: "JetBrains Mono", "Cascadia Mono", "Cascadia Code", "DejaVu Sans Mono", Consolas,
+    "Noto Sans Mono", "Noto Sans Mono CJK SC", "Courier New", monospace;
+  font-size: 0.88em;
+}
+pre { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.4; }
+pre code { font-size: 1em; background: none; padding: 0; }
+
+/* ---------- Tables ---------- */
+table { border-collapse: collapse; width: 100%; margin: 0.8em 0; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td { vertical-align: top; text-align: start; }
+
+/* ---------- Images & diagrams ---------- */
+img { max-width: 100%; height: auto; }
+figure { margin: 1em 0; }
+figure.diagram { text-align: center; break-inside: avoid; }
+figure.diagram img { display: inline-block; max-width: 100%; height: auto; }
+.missing-image {
+  display: inline-block; padding: 0.4em 0.8em; border: 1px dashed #b91c1c; color: #b91c1c;
+  font-size: 0.85em; background: #fef2f2;
+}
+.diagram-unavailable { border: 1px dashed #b45309; padding: 0.3em 0.8em; margin: 1em 0; }
+.diagram-unavailable-title { font-size: 0.8em; color: #b45309; margin: 0.3em 0; font-weight: bold; }
+
+/* ---------- Alerts (GFM / Microsoft Learn) ---------- */
+blockquote.alert { border-left: 4px solid #6b7280; padding: 0.4em 1em; margin: 1em 0; break-inside: avoid; }
+blockquote.alert .alert-title { font-weight: bold; margin: 0 0 0.3em; }
+blockquote.alert-note { border-color: #2563eb; } blockquote.alert-note .alert-title { color: #2563eb; }
+blockquote.alert-tip { border-color: #16a34a; } blockquote.alert-tip .alert-title { color: #16a34a; }
+blockquote.alert-important { border-color: #7c3aed; } blockquote.alert-important .alert-title { color: #7c3aed; }
+blockquote.alert-warning { border-color: #d97706; } blockquote.alert-warning .alert-title { color: #b45309; }
+blockquote.alert-caution { border-color: #dc2626; } blockquote.alert-caution .alert-title { color: #dc2626; }
+p:empty { display: none; }
+
+/* ---------- Task lists ---------- */
+ul.contains-task-list { list-style: none; padding-left: 1.2em; }
+.task-box {
+  display: inline-block; width: 0.8em; height: 0.8em; border: 1px solid #6b7280; border-radius: 2px;
+  vertical-align: -0.05em; text-align: center; line-height: 0.8em; font-size: 0.95em;
+}
+.task-box.checked::before { content: "\2713"; }
+
+/* ---------- Footnotes ---------- */
+hr.footnotes-sep { border: none; border-top: 1px solid #d1d5db; margin: 2em 0 0.5em; width: 30%; }
+section.footnotes { font-size: 0.85em; }
+.footnote-ref a, .footnote-backref { text-decoration: none; }
+
+/* ---------- Azure DevOps [[_TOC_]] / [[_TOSP_]] ---------- */
+.page-toc, .subpages { border: 1px solid #e5e7eb; padding: 0.5em 1em; margin: 1em 0; font-size: 0.9em; }
+.page-toc-list, .subpages-list { list-style: none; padding: 0; margin: 0; }
+.page-toc-level-2 { padding-left: 1.2em; } .page-toc-level-3 { padding-left: 2.4em; }
+.page-toc-level-4 { padding-left: 3.6em; }
+
+/* ---------- Book table of contents ---------- */
+.book-toc .toc-list { list-style: none; padding: 0; margin: 0; }
+.book-toc li { margin: 0.18em 0; }
+.book-toc a { color: inherit; text-decoration: none; display: block; }
+.book-toc a::after { content: leader('.') " " attr(data-page); }
+.book-toc .toc-page { display: none; }
+.book-toc .toc-level-1 { font-weight: bold; margin-top: 0.7em; }
+.book-toc .toc-level-2 { padding-left: 1.2em; }
+.book-toc .toc-level-3 { padding-left: 2.4em; font-size: 0.95em; }
+.book-toc .toc-level-4 { padding-left: 3.6em; font-size: 0.9em; }
+.book-toc .toc-level-5, .book-toc .toc-level-6 { padding-left: 4.8em; font-size: 0.9em; }
+/* Right-to-left titles are isolated so the row keeps its title...page layout. */
+.book-toc .toc-text[dir="rtl"] { unicode-bidi: isolate; text-align: start; }
+
+/* ---------- Cover ---------- */
+.cover { padding: 70mm 25mm 0 25mm; }
+.cover-image img { max-height: 60mm; max-width: 100%; margin-bottom: 15mm; }
+.cover-title { font-size: 30pt; line-height: 1.15; margin: 0 0 6mm; string-set: none; }
+.cover-subtitle { font-size: 15pt; margin: 0 0 15mm; }
+.cover-author { font-size: 13pt; margin: 0 0 3mm; }
+.cover-meta span { display: block; font-size: 10pt; }
