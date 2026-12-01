@@ -1,4 +1,4 @@
-# mdbookpdf
+﻿# mdbookpdf
 
 Turn a folder of Markdown documents into a single PDF book with a cover, table of contents,
 bookmarks, clickable links, rendered Mermaid and PlantUML diagrams, custom CSS themes, multilingual
@@ -263,7 +263,7 @@ diagram source and every option, so an unchanged diagram is never rendered twice
 is missing or a diagram fails, the source is shown in a highlighted box, a warning is printed and
 the build continues.
 
-- **Mermaid** defaults to PNG at 2× scale. Mermaid's SVG uses HTML labels (`<foreignObject>`),
+- **Mermaid** defaults to PNG at 2� scale. Mermaid's SVG uses HTML labels (`<foreignObject>`),
   which WeasyPrint cannot draw; with `--mermaid-format svg` mdbookpdf asks Mermaid for plain SVG
   text labels instead. In containers, pass a Puppeteer config with `--no-sandbox`
   (`--puppeteer-config`, or the `MDBOOKPDF_PUPPETEER_CONFIG` environment variable).
@@ -291,7 +291,7 @@ Selectors you can style:
 | `@page`, `@page cover`, `@page toc` | margins, header and footer margin boxes, page backgrounds |
 | `string(chapter)`, `string(book-title)`, `counter(page)` | running header and footer content |
 | `article.document`, `article.document h1` | each source document; H1 sets the running chapter title |
-| `.book-toc`, `.toc-level-1` … `.toc-level-6`, `.toc-title` | table of contents (`a::after { content: leader('.') attr(data-page) }`) |
+| `.book-toc`, `.toc-level-1` � `.toc-level-6`, `.toc-title` | table of contents (`a::after { content: leader('.') attr(data-page) }`) |
 | `.cover`, `.cover-title`, `.cover-subtitle`, `.cover-author`, `.cover-meta`, `.cover-image` | cover page |
 | `pre.highlight`, `code`, `table`, `th`, `td`, `blockquote` | content |
 | `blockquote.alert-note` / `-tip` / `-important` / `-warning` / `-caution`, `.alert-title` | alerts |
@@ -357,7 +357,7 @@ This produces `dist/mdbookpdf(.exe)`, a single file. On Windows, the bundled Pan
 
 [`azure-pipelines.yml`](azure-pipelines.yml) runs:
 
-- **Test**: ruff; pytest on Ubuntu (Python 3.10–3.13) and Windows (Pango from the agent's MSYS2),
+- **Test**: ruff; pytest on Ubuntu (Python 3.10�3.13) and Windows (Pango from the agent's MSYS2),
   including the real-WeasyPrint integration tests; JUnit and coverage reports.
 - **Package**: wheel and sdist; Linux and Windows executables (smoke-tested on the sample book);
   the Docker image, which runs the test suite with Mermaid and PlantUML, builds the sample book in
